@@ -113,3 +113,7 @@ h1 { font: 800 clamp(30px, 10vh, 54px) var(--f); margin: 0; color: #e0617f; text
 .traying #tools { display: none; } .traying #floors { top: calc((100% - 132px) / 2); gap: 2px; } .traying .fb { height: 44px; box-shadow: none; }
 .tl { scroll-padding: 0 12px 0 120px; } /* keeps a tile clear of the sticky Put away button */
 .tw.dim { opacity: .45; }
+/* back to Cutesy Town (only when the page was opened from the town): top left, beside the floor buttons */
+#totown { position: fixed; top: 6px; left: calc(68px + var(--l)); z-index: 3; height: 50px; padding: 0 14px 0 6px; display: flex; align-items: center; gap: 4px; border-radius: 17px; background: #c6e9d4; border: 2.5px solid #7fc9a0; box-shadow: 0 3px 0 #5fae78; transition: transform .12s; }
+#totown:active { transform: scale(.93); }
+.flying #totown, .traying #totown { display: none; }

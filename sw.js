@@ -1,5 +1,5 @@
 /* Offline copy. Bump VERSION whenever any game file changes, or players keep the old copy. Never touches other sites. */
-const VERSION = 'v2.1', PREFIX = 'thimblewink-', CACHE = PREFIX + VERSION;
+const VERSION = 'v2.2', PREFIX = 'thimblewink-', CACHE = PREFIX + VERSION;
 const CORE = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
   ...['core', 'audio', 'chars', 'wardrobe', 'chars2', 'items', 'items2', 'rooms', 'engine', 'places', 'snow', 'korea', 'deco', 'ui', 'holidays', 'makers', 'input', 'main'].map(f => 'js/' + f + '.js')];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));

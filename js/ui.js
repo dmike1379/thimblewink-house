@@ -33,7 +33,8 @@
     hand: c => { c.translate(0, -2); for (const [x, h] of [[-8, 13], [-2.7, 17], [2.6, 16], [8, 12]]) box(c, x - 2.8, -h - 7, 5.6, h, 2.8, '#ffe3d1', 1.6); box(c, -11, -14, 22, 14, 6, '#ffe3d1', 1.8); },
     hanger: c => { line(c, [0, -20, 5, -25, 0, -28, -4, -25], '#fff', 3); line(c, [0, -19, -15, -7, 15, -7, 0, -19], '#fff', 3.6); },
     box: c => { box(c, -16, -17, 32, 17, 4, '#ecc295', 2); box(c, -18, -22, 36, 8, 3, '#f3849f', 2); line(c, [0, -22, 0, 0], '#ffdf8e', 4); star(c, 0, -27, 7); paint(c, '#ffdf8e', -34, -20, 1.6); },
-    file: c => { box(c, -11, -27, 22, 27, 4, '#ffffff', 2); heart(c, 0, -14, 6); c.fillStyle = '#f3738a'; c.fill(); }
+    file: c => { box(c, -11, -27, 22, 27, 4, '#ffffff', 2); heart(c, 0, -14, 6); c.fillStyle = '#f3738a'; c.fill(); },
+    town: c => { for (const [x, s, w] of [[-9, .8, '#ffe9d0'], [8, 1, '#fff3e2']]) { c.save(); c.translate(x, 0); c.scale(s, s); c.beginPath(); c.moveTo(-11, -16); c.lineTo(0, -28); c.lineTo(11, -16); c.closePath(); paint(c, x < 0 ? '#a9d8f5' : '#f3849f', -28, -15, 2); box(c, -8, -17, 16, 17, 3, w, 2); box(c, -3, -9, 6, 9, 2, '#ffdf8e', 1.6); c.restore(); } }
   };
   const PIC = { closet: [.42, c => { TH.outfit(c, 'dress', '#f79ab8'); }, 6], stuffy: [.36, c => TH.choc(c, R0(), 1), 2], crit: [.6, c => TH.critter(c, { body: 0, ears: 4, eyes: 1, wings: 5, tail: 0, pat: 5, c1: 6, c2: 8 }, R0(), 1), 2] };
   U.icon = (n, w = 40, h = 40, sc = 1.2) => U.pic(w, h, sc, c => ICON[n](c), -2);
@@ -146,6 +147,22 @@
     } catch (e) { TH.ui.say("That file didn't work"); }
   };
 
-  $('#play').addEventListener('click', () => { TH.audio.unlock(); $('#splash').classList.add('gone'); setTimeout(() => { $('#splash').hidden = true; }, 500); setTimeout(() => TH.audio.play('yay'), 120); const g = TH.girlIt(); if (g) { g.r.happyT = 2; g.r.tagT = 2; } });
+  /* ---------- coming from Cutesy Town ----------
+     ?trip=korea  = Play goes straight on the plane to Korea (only after the house is in, so nothing is saved early).
+     ?from=town   = a "Back to town" button (top left) goes back to the town in the same tab. Only these exact values count. */
+  const Q = new URLSearchParams(location.search);
+  U.TOWN = 'https://dmike1379.github.io/cutesy-town/';
+  U.wantTrip = Q.get('trip') === 'korea';
+  U.fromTown = Q.get('from') === 'town';
+  U.goTo = u => location.assign(u);   // the checks swap this so they never leave the page
+  const startTrip = () => {
+    if (!U.wantTrip || !TH.loaded || TH.scene !== 'home' || !TH.PLACES.plane) return; U.wantTrip = false;
+    try { Q.delete('trip'); const q = Q.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) { /* a reload just asks again */ }
+    TH.shop.enter('plane', []);
+  };
+  U.toTown = async () => { TH.audio.play('door'); TH.dropAll(); try { await Promise.race([TH.saveNow(), TH.wait(800)]); } catch (e) { /* go anyway */ } U.goTo(U.TOWN); };
+  if (U.fromTown) document.body.append(mk('button', 'totown', [U.icon('town', 40, 40, 1.15), mk('span', '', [], { text: 'Back to town' })], { type: 'button', id: 'totown', 'aria-label': 'Back to town', on: () => U.toTown() }));
+
+  $('#play').addEventListener('click', () => { TH.audio.unlock(); $('#splash').classList.add('gone'); setTimeout(() => { $('#splash').hidden = true; }, 500); setTimeout(() => TH.audio.play('yay'), 120); const g = TH.girlIt(); if (g) { g.r.happyT = 2; g.r.tagT = 2; } startTrip(); });
   { const s = $('#logo'), c = s.getContext('2d'); c.scale(2, 2); c.translate(210, 190); c.save(); c.translate(-104, 0); c.scale(1.05, 1.05); TH.choc(c, Object.assign(R0(), { up: .5 }), 1); c.restore(); c.save(); c.scale(1.12, 1.12); TH.girl(c, { skin: TH.SKIN[1], hair: 'long', hairC: TH.HAIRC[1], outfit: 'dress', outC: TH.CLOTHC[0], hat: 'bow', shoes: 'mary' }, Object.assign(R0(), { happy: 1, up: .3 }), 1); c.restore(); c.save(); c.translate(86, 0); c.scale(1.1, 1.1); TH.critter(c, { body: 0, ears: 4, eyes: 1, wings: 5, tail: 3, pat: 2, c1: 2, c2: 1 }, R0(), 1); c.restore(); c.save(); c.translate(158, 0); TH.bunny(c, R0(), 1); c.restore(); }
 })();
