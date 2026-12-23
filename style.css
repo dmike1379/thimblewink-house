@@ -117,3 +117,12 @@ h1 { font: 800 clamp(30px, 10vh, 54px) var(--f); margin: 0; color: #e0617f; text
 #totown { position: fixed; top: 6px; left: calc(68px + var(--l)); z-index: 3; height: 50px; padding: 0 14px 0 6px; display: flex; align-items: center; gap: 4px; border-radius: 17px; background: #c6e9d4; border: 2.5px solid #7fc9a0; box-shadow: 0 3px 0 #5fae78; transition: transform .12s; }
 #totown:active { transform: scale(.93); }
 .flying #totown, .traying #totown { display: none; }
+/* playing together (online.js): who is visiting, Send guest home, a newer house from another tablet */
+.netchip { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3; padding: 6px 14px; border-radius: 15px; background: #fff6fb; border: 2.5px solid #f3a6c4; color: #6b3f5e; font: 700 16px/1.2 var(--font, inherit); pointer-events: none; white-space: nowrap; }
+.netbtn { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); z-index: 3; height: 46px; padding: 0 14px 0 6px; display: flex; align-items: center; gap: 4px; border-radius: 16px; background: #ffe3ef; border: 2.5px solid #f3849f; box-shadow: 0 3px 0 #d8668a; color: #6b3f5e; font-weight: 700; }
+.netbtn:active { transform: translateX(-50%) scale(.93); }
+.flying .netbtn, .traying .netbtn, .flying .netchip { display: none; }
+#tomine { position: fixed; top: 6px; left: calc(68px + var(--l)); z-index: 3; height: 50px; padding: 0 14px 0 6px; display: flex; align-items: center; gap: 4px; border-radius: 17px; background: #c6e9d4; border: 2.5px solid #7fc9a0; box-shadow: 0 3px 0 #5fae78; }
+.wide.off { opacity: .45; }
+#visitnote { margin: 8px 0 0; font-weight: 700; color: #6b3f5e; }
+#visitback { margin-top: 10px; }

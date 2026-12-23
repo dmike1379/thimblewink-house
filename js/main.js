@@ -77,5 +77,5 @@
     // Offline copy: only exists on https or localhost. Over plain http on the home network the game simply runs without it.
     if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   };
-  TH.boot = boot; boot();
+  TH.boot = boot; if (TH.online) TH.online.start(boot); else boot();   // online.js: signed in = the house is also online, ?visit= = a friend's house
 })();
