@@ -53,7 +53,7 @@
     const user = await new Promise(ok => { let off = null; off = app.auth().onAuthStateChanged(u => { if (off) off(); ok(u); }); setTimeout(() => ok(null), 7000); });
     if (!user) return null;
     return { db: app.database(), uid: user.uid, TS: firebase.database.ServerValue.TIMESTAMP };
-  })().then(c => { if (c) { O.db = c.db; O.uid = c.uid; O.TS = c.TS; O.nick = myNick(); O.db.ref('.info/serverTimeOffset').once('value').then(s => { O.offset = s.val() || 0; }).catch(() => {}); } return c; }).catch(() => null));
+  })().then(c => { if (c) { O.db = c.db; O.uid = c.uid; O.TS = c.TS; O.nick = myNick(); if (TH.names) TH.names.load(O.db); O.db.ref('.info/serverTimeOffset').once('value').then(s => { O.offset = s.val() || 0; }).catch(() => {}); } return c; }).catch(() => null));
 
   /* ---------- this tablet's link to the online house ----------
      online:meta = { uid, rev, img } in the house's own save: which online house this tablet follows, the version it last saw, and
@@ -182,6 +182,7 @@
     m.delete(O.uid); if (VISIT) m.delete(VISIT);
     const out = [];
     for (const f of m.values()) { if (!f.g) { const g = await once(P.house(f.u) + '/g').catch(() => null); if (!GAMES[g]) continue; f.g = g; } out.push(f); }
+    if (TH.names) { await TH.names.ready(); out.forEach(f => { f.n = TH.shown(f.u, f.n); }); }   // a name Mike set wins (names.js)
     return out.slice(0, 5);
   };
   O.friends = async () => {
@@ -309,7 +310,8 @@
     const v = P.visit(O.uid), fresh = g && okId(g.u) && g.u !== O.uid && now() - (+g.at || 0) < STALE;
     if (fresh && (!O.guest || O.guest.u !== g.u)) {
       if (O.guest) endVisit();
-      O.guest = { u: g.u, n: nickOk(g.n) || 'Friend', at: +g.at || now() }; O.palStyle = styleOf(g.l);
+      if (TH.names) await TH.names.ready();
+      O.guest = { u: g.u, n: (TH.shown || ((u, n) => n))(g.u, nickOk(g.n) || 'Friend'), at: +g.at || now() }; O.palStyle = styleOf(g.l);
       await TH.saveNow();
       await ref(v).update({ ox: null, bye: null, trip: null, ans: null });
       await ref(v + '/live').set({ s: JSON.stringify(TH.pack()), at: O.TS });
@@ -386,12 +388,13 @@
       for (const id in S.photo) if (typeof img[id] === 'string' && img[id].startsWith('data:image/png;base64,')) TH.store.mem.set('img:' + id, img[id]);
       TH.store.mem.set('state', S);
       O.ownerStyle = S.me.style; O.ownerNick = nickOk(host && host.n) || nickOk(await once(P.house(VISIT) + '/n').catch(() => '')) || 'Friend';
+      if (TH.names) { await TH.names.ready(); O.ownerNick = TH.shown(VISIT, O.ownerNick); }
       splashNote('Visiting ' + O.ownerNick + '\'s house');
     } catch (e) { return failVisit(/permission|denied/i.test(String(e && (e.code || e.message))) ? 'This account is not on the town list yet.' : 'Could not reach your friend\'s house. Try again soon!'); }
     // the owner's girl is drawn in the owner's clothes; "me" (the closet, the trips) is the guest
     TH.kinds.girl = Object.assign({}, girl0, { draw: (c, it, t) => TH.girl(c, O.ownerStyle, it.r, t) });
     await boot();
-    TH.S.me = { name: O.nick || 'Me', style }; TH.S.next = Math.max(TH.S.next, GUEST_IDS);
+    TH.S.me = { name: (TH.shown ? TH.shown(O.uid, O.nick) : O.nick) || 'Me', style }; TH.S.next = Math.max(TH.S.next, GUEST_IDS);
     const pal = TH.add('char', { i: PAL, ck: 'pal', x: 640, y: -14 }); pal.net = 1; pal.r.happyT = 2; pal.r.hop = .5;
     TH.girlIt = () => items.get(PAL);
     startSync('g'); decorate();
