@@ -5,7 +5,7 @@
   const A = TH.audio = { mute: false };
   A.unlock = () => {
     if (!ac) {
-      const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      const C = (window.FamilySound && window.FamilySound.Shared) || window.AudioContext || window.webkitAudioContext; if (!C) return;   // the one shared player (family-shared ui/sound.js)
       ac = new C(); const comp = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = .5; out.connect(comp); comp.connect(ac.destination);
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
