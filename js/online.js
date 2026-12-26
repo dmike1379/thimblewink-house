@@ -11,6 +11,7 @@
       friend opens the trip together; after the trip both go back to town.
    Database (rules: dollhouse_rules_snippet.json): cutesy/dollhouse/<uid> {g, n, s, rev, at, img/<id>}, cutesy/home/<uid> {n, g, at},
    cutesy/visit/<owner> {host, live, guest, ox, gx, bye, trip, ans}. Town nicknames only, never names or emails.
+   Sign-in: shared/core/signin.js (family-shared), loaded by index.html before this file.
    Test mode (this PC only): ?fake=1 uses the town's pretend database (../cutesy-town/js/fakedb.js and fakeshare.js). */
 'use strict';
 (() => {
@@ -45,14 +46,13 @@
       const db = st.client({ uid: u.uid }); O.fakeClient = db; addEventListener('pagehide', () => db.disconnect());
       return { db, uid: u.uid, TS: self.CT.FAKE_TS };
     }
-    await addScript('../cutesy-town/js/firebase_config.js');
-    const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
-    if (!self.firebase) for (const f of ['app', 'auth', 'database']) await addScript(SDK + 'firebase-' + f + '-compat.js');
-    const cfg = self.FAMILY_GAMES_FIREBASE; if (!cfg || !self.firebase) return null;
-    let app; try { app = firebase.app('cutesytown'); } catch (e) { app = firebase.initializeApp(cfg, 'cutesytown'); }   // the town's app name: the same sign-in
-    const user = await new Promise(ok => { let off = null; off = app.auth().onAuthStateChanged(u => { if (off) off(); ok(u); }); setTimeout(() => ok(null), 7000); });
+    // the shared sign-in (shared/core/signin.js, from family-shared): this house's own checked Firebase copy and the town's
+    // 'cutesytown' app. No sign-in button here: only a sign-in already on this tablet (made in the town) is used.
+    const FS = self.FamilySignin; if (!FS) return null;
+    const user = await FS.firstUser(7000);
     if (!user) return null;
-    return { db: app.database(), uid: user.uid, TS: firebase.database.ServerValue.TIMESTAMP };
+    const r = await FS.load();
+    return { db: r.db, uid: user.uid, TS: r.TS };
   })().then(c => { if (c) { O.db = c.db; O.uid = c.uid; O.TS = c.TS; O.nick = myNick(); if (TH.names) TH.names.load(O.db); O.db.ref('.info/serverTimeOffset').once('value').then(s => { O.offset = s.val() || 0; }).catch(() => {}); } return c; }).catch(() => null));
 
   /* ---------- this tablet's link to the online house ----------
