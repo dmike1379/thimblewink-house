@@ -18,14 +18,14 @@
     box(c, x - w / 2 - 26, y - 20, w + 52, 12, 6, lite(cur, .3), 2);
   };
   // wallpaper patterns
-  const PAT = {
+  const PAT = TH.PAT = {   // wallpaper patterns; js/designs.js may add more
     stripe(c, a) { c.fillStyle = a; for (let x = L; x < RT; x += 52) c.fillRect(x, -342, 26, 300); },
     gingham(c, a) { c.fillStyle = a; c.save(); c.globalAlpha = .5; for (let x = L; x < RT; x += 44) c.fillRect(x, -342, 22, 300); for (let y = -342; y < -60; y += 44) c.fillRect(L, y, RT - L, 22); c.restore(); },
     star(c, a) { let k = 0; for (let y = -318; y < -70; y += 46) { k++; for (let x = L + 20 + (k % 2) * 34; x < RT; x += 68) { if ((x + y) % 3 < 1.5) { star(c, x, y, 7); } else el(c, x, y, 3); c.fillStyle = a; c.fill(); } } },
     cloud(c, a) { let k = 0; for (let y = -300; y < -80; y += 74) { k++; for (let x = L + 50 + (k % 2) * 80; x < RT; x += 160) cloud(c, x, y, .6, a); } },
     tile(c, a) { c.strokeStyle = a; c.lineWidth = 2; for (let y = -342; y < -56; y += 36) { c.beginPath(); c.moveTo(L, y); c.lineTo(RT, y); c.stroke(); } for (let x = L; x < RT; x += 36) { c.beginPath(); c.moveTo(x, -342); c.lineTo(x, -56); c.stroke(); } }
   };
-  const ROOM = [
+  const ROOM = TH.ROOMS = [   // the 5 room looks, bottom floor first; js/designs.js may change them
     { wall: '#ffe9d0', pat: 'stripe', a: '#ffe1c0', base: '#fff8ee', fl: '#e9bd90', trim: '#f9b3c8' },
     { wall: '#e4f6ec', pat: 'gingham', a: '#d2efdf', base: '#fff8ee', fl: '#ffe3b8', trim: '#ffc9a6', check: '#ffd09a' },
     { wall: '#eae2fb', pat: 'star', a: '#fff6d8', base: '#fff8ee', fl: '#f0cba4', trim: '#c6b4f2' },

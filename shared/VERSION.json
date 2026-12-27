@@ -1,6 +1,6 @@
 {
   "note": "Written by family-shared tools/sync.py. Do not edit shared/ by hand.",
-  "source_commit": "9dd341d",
+  "source_commit": "dda4359",
   "files": {
     "config/firebase.js": "b59f5a2fd9402fa94b55fe575da098dd694e414e7d9b3006f1662f593fee46e7",
     "config/libraries.js": "4e8e25866bc02197203ecd19ccaca53219a70acc93d3083dbb0b98933db82c0b",
@@ -11,6 +11,27 @@
     "vendor/firebase/10.12.2/package.json": "9009845c237c8ed57e0ad3615749c19e05b3bff9d83639dcb091beaa1b498d97",
     "core/report.js": "9134d153b80d4d74a5239f3a017d26079ef860edec6bdf167df5f34e48db35fb",
     "ui/sound.js": "0cfd8def9f33e32d4eb06b3bb4ff15d3eca6240289b513ab46790fc8190729dc",
-    "offline/sw_core.js": "9dc8340861058340d50387085337b2f1b5e8260e0cd5ad21b34189b20be69250"
+    "offline/sw_core.js": "9dc8340861058340d50387085337b2f1b5e8260e0cd5ad21b34189b20be69250",
+    "dollhouse/core.js": "dd0f3f95a318a4e23b744983696eedbff7a04cdf3bbb81fa135895ab35d61540",
+    "dollhouse/audio.js": "a9734fe8ac5abc4957b14fc36613f5a234a31af906a13aa9082075e23396d961",
+    "dollhouse/chars.js": "348504eb3319b62e45ff7051d4102bc76f7e009a653fae142c6ff3fe149e45dc",
+    "dollhouse/wardrobe.js": "192fed3587591f6fbd3c6a8b9cfae69276ffaea90f0e1365d40cfccb7dd70db4",
+    "dollhouse/chars2.js": "7693c659e54bd7a1a14ce95590b291d9adb480db220fedd4908c73b00b617d18",
+    "dollhouse/items.js": "cbf8d38ec6f815a7026dcba6cf065b12a566dd68e3d629300cf146d948721396",
+    "dollhouse/items2.js": "cbe3ae55be1f9a94517172ef5c46d2d22eaab8a3e71be467687ff116101832f6",
+    "dollhouse/rooms.js": "4b2d06f27df76fad8dcf7a94509667bdca9948f7a80238a9aa08c0d9bdad3eff",
+    "dollhouse/engine.js": "e71a94e28d7dd0a7f9ccbcfe4514dddfcd707990d3e1db30888347cbe7609ba6",
+    "dollhouse/places.js": "e97b5a248f0ca5025e4d043988fdfa1a014b3c22d2484dd702fcddc57dc16ba7",
+    "dollhouse/snow.js": "0d172e64e9307ce831047fddc1c682fd9c4eee8c5049a0eb587e047096fb67c2",
+    "dollhouse/korea.js": "f9e3194d2fcee8f32f432471f05d32abc4fb98dc9dd140a8b5f60a90f029de88",
+    "dollhouse/deco.js": "c59d1859e65bcd65addb04346d6ce7c3fd2022227ebadc3f71318757185b8fae",
+    "dollhouse/ui.js": "eec441301335dd0a844ed92e3bc44d906b4224dd621560ecd92fa669f4b3772a",
+    "dollhouse/holidays.js": "f035d361305301f0bc978dade037402136846f29fd3ddddcc68f2a9e09c1d201",
+    "dollhouse/makers.js": "fd176ac2708985e1266f71926dd26d8047b51fb81ea7b4752499e58ec05cc1f5",
+    "dollhouse/input.js": "54a67040a3c275bc5dde5ca12714d76158a4233ea556f8437e36484c2f99f269",
+    "dollhouse/names.js": "b5f869247672bab245daed4b60c8b52e7196208850a9118c1e7a99953cea4954",
+    "dollhouse/online.js": "b377a98bcc214fc3ffb4108a04889f96f5d97cb5c2aac5e3c41ee4de65a7c315",
+    "dollhouse/main.js": "34420f04a7ad6aa545ddc81003df6959428f4a29b90f5166ba5704fa6647fced",
+    "dollhouse/style.css": "dd8c64a83e3d406efc261b9f06523e9ed35df9548a3fdfda0509c60d6430f145"
   }
 }

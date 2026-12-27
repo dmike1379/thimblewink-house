@@ -1,6 +1,11 @@
-/* Thimblewink House - shared helpers: drawing, colours, random, local save. */
+/* The dollhouse engine (family-shared/dollhouse/, copied into each house's shared/dollhouse/ by tools/sync.py; never edit a copy).
+   This file: shared helpers: drawing, colours, random, local save.
+   Each house supplies, before this file: js/name.js = self.GAME { NAME, SAVE_ID, SHORT (optional) }.
+   SAVE_ID is the browser database the house lives in: it never changes once a child has played.
+   After holidays.js a house may load its own files (js/house.js: first day, splash, roof and map pictures; js/designs.js: new things).
+   How a new dollhouse-style game is made: family-shared README, "A new dollhouse". */
 'use strict';
-const TH = {};
+const TH = { NAME: GAME.NAME };
 (() => {
   const hex = h => h.length === 4 ? hex('#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]) : [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const memo = new Map();
@@ -63,7 +68,7 @@ const TH = {};
   TH.store = {
     open: () => new Promise(ok => {
       try {
-        const q = indexedDB.open('thimblewink-house', 1);
+        const q = indexedDB.open(GAME.SAVE_ID, 1);
         q.onupgradeneeded = () => q.result.createObjectStore('kv');
         q.onsuccess = () => { db = q.result; ok(true); };
         q.onerror = q.onblocked = () => ok(false);

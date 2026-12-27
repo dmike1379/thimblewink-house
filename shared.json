@@ -1,7 +1,9 @@
 { "files": [
   "config/firebase.js", "config/libraries.js", "core/signin.js", "vendor/firebase/10.12.2/firebase-app-compat.js", "vendor/firebase/10.12.2/firebase-auth-compat.js",
-  "vendor/firebase/10.12.2/firebase-database-compat.js", "vendor/firebase/10.12.2/package.json", "core/report.js", "ui/sound.js",
-  "offline/sw_core.js"
+  "vendor/firebase/10.12.2/firebase-database-compat.js", "vendor/firebase/10.12.2/package.json", "core/report.js", "ui/sound.js", "offline/sw_core.js",
+  "dollhouse/core.js", "dollhouse/audio.js", "dollhouse/chars.js", "dollhouse/wardrobe.js", "dollhouse/chars2.js", "dollhouse/items.js", "dollhouse/items2.js",
+  "dollhouse/rooms.js", "dollhouse/engine.js", "dollhouse/places.js", "dollhouse/snow.js", "dollhouse/korea.js", "dollhouse/deco.js", "dollhouse/ui.js",
+  "dollhouse/holidays.js", "dollhouse/makers.js", "dollhouse/input.js", "dollhouse/names.js", "dollhouse/online.js", "dollhouse/main.js", "dollhouse/style.css"
 ],
   "not_offline": [
   "vendor/firebase/10.12.2/package.json", "offline/sw_core.js"

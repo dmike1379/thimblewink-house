@@ -132,13 +132,13 @@
   TH.photoImg = {}; const lift = it => it.r.w ? 20 : 0;
   TH.kinds = {
     girl: { w: 74, h: 142, head: it => ({ x: 0, y: -131 + sitY(it.r), s: 1 }), mouth: it => ({ x: 0, y: -90 + sitY(it.r) }), hand: girlHand, draw: (c, it, t) => TH.girl(c, TH.S.me.style, it.r, t) },
-    choc: { w: 104, h: 108, head: () => ({ x: 0, y: -103, s: .84 }), mouth: () => ({ x: 0, y: -64 }), hand: sides(30, -34), draw: (c, it, t) => TH.choc(c, it.r, t) },
-    bunny: { w: 88, h: 92, head: () => ({ x: -9, y: -67, s: .84 }), mouth: () => ({ x: -9, y: -33 }), hand: sides(32, -16), draw: (c, it, t) => TH.bunny(c, it.r, t) },
+    choc: { name: 'Chocolate', w: 104, h: 108, head: () => ({ x: 0, y: -103, s: .84 }), mouth: () => ({ x: 0, y: -64 }), hand: sides(30, -34), draw: (c, it, t) => TH.choc(c, it.r, t) },
+    bunny: { name: 'Snowpea', w: 88, h: 92, head: () => ({ x: -9, y: -67, s: .84 }), mouth: () => ({ x: -9, y: -33 }), hand: sides(32, -16), draw: (c, it, t) => TH.bunny(c, it.r, t) },
     crit: { w: 62, h: 62, head: it => ({ x: 0, y: topY[(TH.S.crit[it.cid] || { body: 0 }).body] + 3 - lift(it), s: .62 }), mouth: it => ({ x: 0, y: -14 - lift(it) }), hand: sides(27, -14), draw: (c, it, t) => { const s = TH.S.crit[it.cid]; if (s) TH.critter(c, s, it.r, t); } },
     photo: { w: 100, h: 110, size: it => [ph(it).w, ph(it).h], head: it => ph(it).head, mouth: it => ({ x: 0, y: -ph(it).h * .58 }), hand: (it, s) => ({ x: s * ph(it).w * .4, y: -ph(it).h * .36 - (it.r.up || 0) * 10 }),
       draw: (c, it, t) => { const p = ph(it), im = TH.photoImg[it.cid]; if (!im) { heart(c, 0, -p.h * .45, p.w * .36); paint(c, '#f9b3c8', -p.h, 0); TH.face(c, 0, -p.h * .5, 1.4, 'sleep'); return; } const m = it.r.munch ? Math.sin(t * 12) * .035 : 0; c.save(); c.transform(1 + m, 0, Math.sin(t * 2.1) * .02 + (it.r.flop || 0) * .25, 1 - m, 0, 0); c.drawImage(im, -p.w / 2, -p.h, p.w, p.h); if (it.r.w) { const sy = (p.h * .46 - 4) / 52; c.translate(0, -4 + 24 * sy); c.scale(Math.max(.7, p.w / 84), sy); TH.outfit(c, it.r.w.v, it.r.w.c || TH.OUTC[it.r.w.v] || '#f79ab8', 1); } c.restore(); } }
   };
   // where the feet are, for skates and skis
-  TH.feet = it => ({ girl: [9, 1], choc: [16, 1], bunny: [13, 2], crit: [10, 0], photo: [ph(it).w * .18, -1] })[it.ck];
-  TH.charName = it => it.ck === 'girl' ? TH.S.me.name : it.ck === 'choc' ? 'Chocolate' : it.ck === 'bunny' ? 'Snowpea' : it.ck === 'crit' ? (TH.S.crit[it.cid] || {}).name : (TH.S.photo[it.cid] || {}).name;
+  TH.feet = it => ({ girl: [9, 1], choc: [16, 1], bunny: [13, 2], crit: [10, 0], photo: [ph(it).w * .18, -1] })[it.ck] || TH.kinds[it.ck].feet || [10, 0];
+  TH.charName = it => it.ck === 'girl' ? TH.S.me.name : it.ck === 'crit' ? (TH.S.crit[it.cid] || {}).name : it.ck === 'photo' ? (TH.S.photo[it.cid] || {}).name : TH.kinds[it.ck].name || '';
 })();

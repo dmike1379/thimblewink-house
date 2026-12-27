@@ -16,6 +16,19 @@
   U.pic = (w, h, sc, fn, oy = 0) => { const k = document.createElement('canvas'); k.width = w * 3; k.height = h * 3; k.className = 'pic'; k.redraw = f => { const c = k.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, k.width, k.height); c.setTransform(3 * sc, 0, 0, 3 * sc, w * 1.5, (h - 4 + oy) * 3); (f || fn)(c); }; k.redraw(); k.style.width = w + 'px'; k.style.height = h + 'px'; return k; };
   const thing = U.thing = (t, o = {}) => c => { const it = Object.assign({ r: { flash: 0 }, v: 0 }, o); c.save(); TH.defs[t].draw(c, it, 1); c.restore(); if (TH.defs[t].front) { c.save(); TH.defs[t].front(c, it, 1); c.restore(); } };
   const R0 = () => ({ pose: 'stand', hold: [0, 0] });
+  /* A house's own pictures (TH.house from its js/house.js; any left out use these plain star ones):
+     roofIcon(c, R0) the roof floor button, homeTop(c, R0) on top of the house on the Map, logo(c, R0) the splash picture.
+     c is already moved so 0,0 is the bottom middle (logo: the middle of the 420 x 210 picture, near the bottom). */
+  const LOOK = {
+    roofIcon: c => { star(c, 0, -46, 40); paint(c, '#ffdf8e', -86, -6, 4); TH.face(c, 0, -44, 1.3); },
+    homeTop: c => { star(c, 6, -118, 13); paint(c, '#ffdf8e', -131, -105, 1.8); },
+    logo: c => {
+      for (const [x, y, r, k] of [[-150, -150, 15, '#ffdf8e'], [-96, -60, 9, '#f9b3c8'], [-60, -158, 11, '#c6b4f2'], [70, -170, 13, '#ffdf8e'], [112, -84, 10, '#a9d8f5'], [160, -140, 16, '#f9b3c8'], [-170, -40, 8, '#a9d8f5'], [176, -30, 9, '#c6b4f2']]) { star(c, x, y, r); paint(c, k, y - r, y + r, 2); }
+      { const m = TH.canvas(64, 64), g = m.getContext('2d'); TH.el(g, 32, 32, 26); g.fillStyle = '#ffeeb0'; g.fill(); g.globalCompositeOperation = 'destination-out'; TH.el(g, 44, 24, 22); g.fill(); c.drawImage(m, -160, -142); }
+      c.save(); c.scale(1.2, 1.2); TH.girl(c, { skin: TH.SKIN[1], hair: 'long', hairC: TH.HAIRC[1], outfit: 'dress', outC: TH.CLOTHC[5], hat: 'none', shoes: 'mary' }, Object.assign(R0(), { happy: 1, up: .6 }), 1); c.restore();
+    }
+  };
+  const look = k => (TH.house && TH.house[k]) || LOOK[k];
   const ICON = {
     x: c => { for (const s of [-1, 1]) line(c, [-8 * s, -20, 8 * s, -4], '#fff', 5.5); },
     ok: c => { c.beginPath(); c.moveTo(-10, -12); c.lineTo(-3, -5); c.lineTo(11, -20); c.strokeStyle = '#fff'; c.lineWidth = 5.5; c.lineCap = c.lineJoin = 'round'; c.stroke(); },
@@ -47,7 +60,7 @@
   U.floorAt = (x, y) => fl.findIndex(b => { const r = b.getBoundingClientRect(); return x >= r.left - 6 && x <= r.right + 6 && y >= r.top && y <= r.bottom; });
   const LBL = ['Living room', 'Kitchen', 'Bedroom', 'Bouncy houses', 'Bathroom', 'Roof'];
   U.ready = () => {
-    for (let i = 0; i < 6; i++) homeFl[i] = mk('button', 'fb', U.pic(44, 38, i < 5 ? FLO[i][1] : .4, i < 5 ? thing(FLO[i][0], { on: i === 4 }) : c => { c.translate(4, 0); TH.bunny(c, R0(), 1); }, 1), { 'aria-label': LBL[i], type: 'button', on: () => { TH.audio.play('tap'); TH.view.goFloor(i); } });
+    for (let i = 0; i < 6; i++) homeFl[i] = mk('button', 'fb', U.pic(44, 38, i < 5 ? FLO[i][1] : .4, i < 5 ? thing(FLO[i][0], { on: i === 4 }) : c => look('roofIcon')(c, R0), 1), { 'aria-label': LBL[i], type: 'button', on: () => { TH.audio.play('tap'); TH.view.goFloor(i); } });
     U.homeBtn = btn('home', 'Go home', () => TH.shop.home(), 'big shop');
     tools.replaceChildren(U.homeBtn, btn('closet', 'Closet', () => U.closet()), btn('stuffy', 'Stuffies', () => U.friends('photo'), 'house'), btn('crit', 'Creatures', () => U.friends('crit'), 'house'), btn('map', 'Map', () => U.map(), 'house'), btn('box', 'Boxes', () => U.boxes(), 'house'), btn('gear', 'Settings', () => U.settings()));
     U.sceneUi(); $('#splash').classList.add('ready');
@@ -92,10 +105,10 @@
   /* ---------- lists of stuffies and creatures ---------- */
   U.charPic = (it, w, h) => { const [iw, ih] = TH.size(it), sc = Math.min(w / (iw + 26), h / (ih + 34)); return U.pic(w, h, sc, c => { TH.def(it).draw(c, Object.assign({}, it, { r: R0() }), 1); const a = TH.def(it).head(it), hat = it.i && TH.kids(it).find(k => k.k === 'hat'); if (hat) { c.translate(a.x, a.y); c.scale(a.s, a.s); if (hat.v === 'bow') { c.translate(15, 0); c.rotate(.28); } TH.hat(c, hat.v); } }, -2); };
   U.friends = kind => {
-    const isP = kind === 'photo', all = [...TH.items.values()].filter(i => i.ck === kind || (isP && i.ck === 'choc') || (!isP && i.ck === 'bunny')), make = isP ? TH.maker.stuffy : TH.maker.creature;
+    const isP = kind === 'photo', all = [...TH.items.values()].filter(i => i.ck === kind || (isP && i.ck === 'choc') || (!isP && TH.isChar(i) && !['girl', 'crit', 'photo', 'choc'].includes(i.ck))), make = isP ? TH.maker.stuffy : TH.maker.creature;
     const cards = all.map(it => {
       const card = mk('div', 'card'); const show = () => card.replaceChildren(...[mk('button', 'face', [U.charPic(it, 112, 104), mk('span', '', [], { text: TH.charName(it) })], { type: 'button', 'aria-label': 'Find ' + TH.charName(it), on: () => { U.close(); if (TH.scene !== it.s) return; const p = TH.mid(it); TH.view.goFloor(Math.max(0, Math.min(5, Math.floor(-p.y / 360)))); if (TH.place()) TH.view.cx = p.x; TH.tap(it); } }),
-        mk('div', 'row', [...(TH.kids(it).some(k => k.k === 'wear') ? [btn('hanger', 'Clothes off', () => { const k = TH.kids(it).find(q => q.k === 'wear'), m = TH.mid(it); TH.detach(k, { x: m.x + 70, y: m.y }); TH.settle(k); U.friends(kind); }, 'sm')] : []), ...(it.ck === 'choc' || it.ck === 'bunny' ? [] : [btn('pencil', 'Change', () => make(it), 'sm'), btn('trash', 'Delete', ask, 'sm red')])])].filter(Boolean));
+        mk('div', 'row', [...(TH.kids(it).some(k => k.k === 'wear') ? [btn('hanger', 'Clothes off', () => { const k = TH.kids(it).find(q => q.k === 'wear'), m = TH.mid(it); TH.detach(k, { x: m.x + 70, y: m.y }); TH.settle(k); U.friends(kind); }, 'sm')] : []), ...(it.ck !== 'crit' && it.ck !== 'photo' ? [] : [btn('pencil', 'Change', () => make(it), 'sm'), btn('trash', 'Delete', ask, 'sm red')])])].filter(Boolean));
       const ask = () => { TH.audio.play('tap'); card.replaceChildren(mk('p', '', [], { text: 'Say bye to ' + TH.charName(it) + '?' }), mk('div', 'row', [btn('ok', 'Yes, delete', () => { TH.remove(it); if (isP) { delete TH.S.photo[it.cid]; delete TH.photoImg[it.cid]; TH.store.del('img:' + it.cid); } else delete TH.S.crit[it.cid]; TH.save(); TH.audio.play('whoosh'); U.friends(kind); }, 'sm red'), btn('undo', 'Keep', show, 'sm green')])); };
       show(); return card;
     });
@@ -108,7 +121,7 @@
 
   /* ---------- map ---------- */
   const SPOT = {
-    home: c => { c.save(); c.scale(.82, .82); box(c, -34, -92, 68, 92, 6, '#ffe9d0'); for (let i = 0; i < 4; i++) { box(c, -25, -84 + i * 21, 20, 14, 4, i % 2 ? '#ffdf8e' : '#a9d8f5', 1.8); box(c, 5, -84 + i * 21, 20, 14, 4, i % 2 ? '#a9d8f5' : '#ffdf8e', 1.8); } box(c, -42, -106, 84, 16, 7, '#f3849f'); c.save(); c.translate(6, -104); c.scale(.36, .36); TH.bunny(c, R0(), 1); c.restore(); c.restore(); },
+    home: c => { c.save(); c.scale(.82, .82); box(c, -34, -92, 68, 92, 6, '#ffe9d0'); for (let i = 0; i < 4; i++) { box(c, -25, -84 + i * 21, 20, 14, 4, i % 2 ? '#ffdf8e' : '#a9d8f5', 1.8); box(c, 5, -84 + i * 21, 20, 14, 4, i % 2 ? '#a9d8f5' : '#ffdf8e', 1.8); } box(c, -42, -106, 84, 16, 7, '#f3849f'); look('homeTop')(c, R0); c.restore(); },
     store: c => { box(c, -42, -52, 84, 52, 5, '#fff3e2'); box(c, -8, -34, 18, 34, 6, '#a9d8f5', 2); box(c, -36, -36, 22, 20, 5, '#ffdf8e', 2); box(c, 16, -36, 22, 20, 5, '#b4e3cf', 2); for (let i = 0; i < 6; i++) { TH.rr(c, -48 + i * 16, -70, 16, 24, [4, 4, 9, 9]); paint(c, i % 2 ? '#ffffff' : '#f3849f', -70, -46, 1.8); } heart(c, 0, -80, 9); paint(c, '#f3738a', -90, -70, 2); },
     grocery: c => { SPOT.store(c); c.translate(0, -78); c.scale(.62, .62); el(c, 0, 0, 22); paint(c, '#7fc9a0', -22, 22, 2); c.translate(0, 18); TH.defs.apple.draw(c, { r: {} }); },
     ski: c => { c.beginPath(); c.moveTo(-50, 0); c.lineTo(-14, -66); c.lineTo(6, -34); c.lineTo(22, -56); c.lineTo(52, 0); c.closePath(); paint(c, '#bcd9f5', -66, 0); c.beginPath(); c.moveTo(-25, -46); c.lineTo(-14, -66); c.lineTo(-2, -47); c.quadraticCurveTo(-8, -40, -13, -47); c.quadraticCurveTo(-19, -40, -25, -46); c.closePath(); paint(c, '#ffffff', -66, -42, 1.8); ball(c, 2, -5, 46, 9, '#e6f6ff', 2); c.save(); c.translate(0, -14); c.scale(1.25, 1.25); c.beginPath(); c.moveTo(-10, -26); c.lineTo(3, -26); c.lineTo(4, -14); c.quadraticCurveTo(15, -12, 15, -3); c.lineTo(-10, -3); c.closePath(); paint(c, '#f3849f', -26, -3, 2); box(c, -12, -29, 17, 6, 3, '#ffffff', 1.6); line(c, [1, -18, 6, -18], '#fff', 1.8); line(c, [-7, -3, -7, 2], '#8a6a9a', 2.4); line(c, [10, -3, 10, 2], '#8a6a9a', 2.4); line(c, [-13, 2, 14, 2, 19, -1], '#8a6a9a', 3); c.restore(); },
@@ -136,12 +149,12 @@
     const file = mk('input', '', [], { type: 'file', accept: '.json,application/json', id: 'loadfile' }); file.hidden = true; file.addEventListener('change', () => file.files[0] && U.load(file.files[0]));
     U.open('Grown-ups', [mk('div', 'col', [mk('button', 'wide', [U.icon('file'), mk('span', '', [], { text: 'Save to file' })], { type: 'button', on: U.save, native: 1 }), mk('button', 'wide', [U.icon('undo', 40, 40, 1.1), mk('span', '', [], { text: 'Load from file' })], { type: 'button', on: () => file.click(), native: 1 }), file, mk('p', 'tiny', [], { text: 'Loading a file replaces this house. The file holds the stuffy pictures too.' }), U.oldSave ? hold('Back to the old save: hold', 3, async () => { TH.frozen = true; if (await TH.restoreOld()) location.reload(); else { TH.frozen = false; TH.ui.say('That did not work'); } }) : null, hold('Start over: hold 3 seconds', 3, async () => { TH.frozen = true; await TH.store.wipe(); location.reload(); }, 'red')])], { small: 1 });
   };
-  U.exportData = async () => { const img = {}; for (const id in TH.S.photo) { const d = await TH.store.get('img:' + id); if (d) img[id] = d; } return { app: 'thimblewink-house', ver: 2, state: TH.pack(), img }; };
-  U.save = async () => { const url = URL.createObjectURL(new Blob([JSON.stringify(await U.exportData())], { type: 'application/json' })), a = mk('a', '', [], { href: url, download: 'thimblewink-house.json' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 20000); TH.ui.say('Saved to a file'); };
+  U.exportData = async () => { const img = {}; for (const id in TH.S.photo) { const d = await TH.store.get('img:' + id); if (d) img[id] = d; } return { app: GAME.SAVE_ID, ver: 2, state: TH.pack(), img }; };
+  U.save = async () => { const url = URL.createObjectURL(new Blob([JSON.stringify(await U.exportData())], { type: 'application/json' })), a = mk('a', '', [], { href: url, download: GAME.SAVE_ID + '.json' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 20000); TH.ui.say('Saved to a file'); };
   U.load = async f => {
     try {
       if (f.size > 8e7) throw 0; const txt = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsText(f); });
-      const q = JSON.parse(txt), S = q.app === 'thimblewink-house' && TH.cleanState(q.state); if (!S) throw 0; const imgs = {};
+      const q = JSON.parse(txt), S = q.app === GAME.SAVE_ID && TH.cleanState(q.state); if (!S) throw 0; const imgs = {};
       for (const id in S.photo) { const d = (q.img || {})[id]; if (typeof d === 'string' && d.startsWith('data:image/png;base64,')) { await TH.loadImg(d); imgs[id] = d; } else delete S.photo[id]; }
       TH.frozen = true; if (!await TH.store.many([...Object.entries(imgs).map(([k, d]) => ['img:' + k, d]), ['state', S]], k => String(k).startsWith('backup:'))) { TH.frozen = false; throw 0; } location.reload();
     } catch (e) { TH.ui.say("That file didn't work"); }
@@ -164,5 +177,10 @@
   if (U.fromTown) document.body.append(mk('button', 'totown', [U.icon('town', 40, 40, 1.15), mk('span', '', [], { text: 'Back to town' })], { type: 'button', id: 'totown', 'aria-label': 'Back to town', on: () => U.toTown() }));
 
   $('#play').addEventListener('click', () => { TH.audio.unlock(); $('#splash').classList.add('gone'); setTimeout(() => { $('#splash').hidden = true; }, 500); setTimeout(() => TH.audio.play('yay'), 120); const g = TH.girlIt(); if (g) { g.r.happyT = 2; g.r.tagT = 2; } startTrip(); });
-  { const s = $('#logo'), c = s.getContext('2d'); c.scale(2, 2); c.translate(210, 190); c.save(); c.translate(-104, 0); c.scale(1.05, 1.05); TH.choc(c, Object.assign(R0(), { up: .5 }), 1); c.restore(); c.save(); c.scale(1.12, 1.12); TH.girl(c, { skin: TH.SKIN[1], hair: 'long', hairC: TH.HAIRC[1], outfit: 'dress', outC: TH.CLOTHC[0], hat: 'bow', shoes: 'mary' }, Object.assign(R0(), { happy: 1, up: .3 }), 1); c.restore(); c.save(); c.translate(86, 0); c.scale(1.1, 1.1); TH.critter(c, { body: 0, ears: 4, eyes: 1, wings: 5, tail: 3, pat: 2, c1: 2, c2: 1 }, R0(), 1); c.restore(); c.save(); c.translate(158, 0); TH.bunny(c, R0(), 1); c.restore(); }
+  /* Splash: the name from js/name.js (SHORT, if given, is the Home Screen label) and the house's logo picture.
+     Drawn by main.js, after the house's own files have loaded. */
+  U.splash = () => {
+    document.title = TH.NAME; $('#splash h1').textContent = TH.NAME; { const m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.content = GAME.SHORT || TH.NAME; }
+    const s = $('#logo'), c = s.getContext('2d'); c.scale(2, 2); c.translate(210, 190); look('logo')(c, R0);
+  };
 })();

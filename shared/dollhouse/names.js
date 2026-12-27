@@ -1,4 +1,4 @@
-/* Players' own names, set only by Mike (the same file in Thimblewink House and Starlight House).
+/* Players' own names, set only by Mike (dollhouse engine: the same file in every dollhouse).
    Mike sets a name with the town's admin tool; it lives at cutesy/names/<uid> = { n, at }. No page can write it, and the
    database lets only players on the town list read it. There is no box to type a name anywhere.
    A name is shown only if it is plain letters, spaces, hyphens and apostrophes, at most 20 characters; otherwise (or with

@@ -1,4 +1,5 @@
-/* Playing together with Cutesy Town (the same file in Thimblewink House and Starlight House).
+/* Playing together with Cutesy Town (dollhouse engine: the same file in every dollhouse).
+   A new dollhouse must be added to GAMES below AND to the town's js/dollvisit.js GAMES, or visits to it are refused.
    1. Online house: signed in (the town's Google sign-in, same site), the house is also kept in the town's database under her own id,
       with its stuffy pictures and which dollhouse it is. Not signed in = exactly as before: the house lives on this tablet only.
       The first signed-in visit offers "Put my house online" once a day (save a copy to a file first). It never writes over an

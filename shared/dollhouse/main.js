@@ -23,36 +23,28 @@
     return S;
   };
 
+  /* First day (no save yet): the house's own TH.house.firstDay({ put, on }) furnishes it. Without one the house starts EMPTY:
+     only she is in it, in the living room; everything else comes from the Boxes tray (furniture tab), the makers, the shops
+     and the friends a house lists in js/designs.js.
+     put(type, x, floor, up, extra) stands a thing on a floor; on(parent, spot, x, type, extra) puts one on or in another. */
   const fresh = () => {
     TH.S = { ver: 2, me: { name: 'Me', style: style0() }, owned: {}, night: false, mute: false, next: 1, crit: {}, photo: {}, bag: [], items: [] };
-    TH.S.crit.c1 = { name: 'Fizzlebee', body: 0, ears: 4, eyes: 1, wings: 5, tail: 3, pat: 2, c1: 2, c2: 1, pow: 0 }; TH.S.crit.c2 = { name: 'Plumdrop', body: 1, ears: 5, eyes: 1, wings: 3, tail: 0, pat: 5, c1: 6, c2: 8, pow: 1 };
     const put = (t, x, fl, up = 40, o = {}) => TH.add(t, Object.assign({ x, y: -fl * 360 - up }, o)), on = (P, k, x, t, o = {}) => { const it = TH.add(t, o); TH.attach(it, P, k, x, 0); return it; };
-    // 1 living room
-    put('rug1', 470, 0, 4); const shelf = put('shelf', 965, 0, 46), sofa = put('sofa', 400, 0, 44); put('lamp', 250, 0, 46, { on: 1 }); const tv = put('tv', 800, 0, 44, { on: 1 }); const ct = put('ctable', 470, 0, 10); put('plant', 690, 0, 46, { on: 1 }); put('picture', 400, 0, 218, { on: 1 }); put('clock', 800, 0, 236);
-    on(ct, 's0', -30, 'cookie'); on(ct, 's0', 22, 'cup'); on(shelf, 's0', -20, 'blocks'); on(shelf, 's2', 22, 'duck'); on(shelf, 's3', -10, 'musicbox'); on(shelf, 's1', -24, 'book');
-    const girl = on(sofa, 's0', -48, 'char', { ck: 'girl' }); girl.q = 'sit';
-    put('char', 620, 0, 14, { ck: 'crit', cid: 'c1' });
-    // 2 kitchen
-    const fr = put('fridge', 180, 1, 46), cn = put('counter', 345, 1, 46), st = put('stove', 505, 1, 46), kt = put('ktable', 780, 1, 24); put('stool', 630, 1, 30); put('stool', 930, 1, 30, { v: 1 }); put('bin', 1000, 1, 46); const ws = put('wshelf', 780, 1, 218);
-    TH.restock(fr); on(cn, 's0', -46, 'toaster'); on(st, 's0', 0, 'pancakes'); on(kt, 's0', -62, 'pizza'); on(kt, 's0', -8, 'cupcake'); on(kt, 's0', 52, 'berry'); on(ws, 's0', -44, 'kettle'); on(ws, 's0', 4, 'cup'); on(ws, 's0', 46, 'soup');
-    // 3 bedroom
-    put('rug2', 600, 2, 4); put('bed', 265, 2, 44); const nt = put('night', 462, 2, 46); on(nt, 's0', 0, 'moonlamp', { on: 1 }); put('tent', 655, 2, 44, { on: 1 }); put('wardrobe', 945, 2, 46); const tc = put('chest', 810, 2, 40, { on: 1 }); on(tc, 's0', -18, 'ball'); on(tc, 's0', 22, 'wand'); put('lights', 270, 2, 270, { on: 1 }); put('lights', 760, 2, 276, { on: 1 });
-    put('char', 515, 2, 14, { ck: 'choc' }); put('book', 400, 2, 8, { on: 1 });
-    // 4 bouncy houses
-    put('castle', 320, 3, 40); put('ballpit', 800, 3, 40); put('shroom', 590, 3, 24); put('shroom', 985, 3, 20, { v: 1 }); put('balloon', 640, 3, 110); put('balloon', 900, 3, 130, { v: 1 }); put('balloon', 700, 3, 160, { v: 2 }); put('ball', 520, 3, 12);
-    // 5 bathroom
-    put('rug3', 330, 4, 4); const tub = put('tub', 290, 4, 42, { on: 1 }); on(tub, 's0', 52, 'duck'); put('towel', 480, 4, 160); const bs = put('bsink', 580, 4, 44); on(bs, 's0', -34, 'toothcup'); put('mirror', 580, 4, 188); put('toilet', 720, 4, 44); put('washer', 860, 4, 44); put('plant', 985, 4, 44, { on: 3 });
-    const pd = put('char', 450, 4, 14, { ck: 'crit', cid: 'c2' }); pd.r.ph = 2;
-    // roof
-    put('tramp', 340, 5, 24); put('hutch', 800, 5, 40); put('char', 700, 5, 14, { ck: 'bunny' }); put('planter', 985, 5, 22); put('scope', 150, 5, 34); put('lounger', 590, 5, 40); put('carrot', 770, 5, 8); put('lights', 340, 5, 250, { on: 1 }); put('lights', 800, 5, 250, { on: 1 });
+    if (TH.house && TH.house.firstDay) TH.house.firstDay({ put, on }); else TH.add('char', { ck: 'girl', x: 570, y: -14 });
     for (const it of TH.items.values()) it.r.ph = (it.i * 1.618) % 7;
+  };
+  // friends drawn for this game (a house's js/designs.js, a kind with home: floor number) move in once, on the next start
+  const moveIn = () => {
+    let n = 0;
+    for (const k in TH.kinds) { const d = TH.kinds[k]; if (d.home === undefined || [...TH.items.values()].some(i => i.ck === k)) continue; const f = Math.max(0, Math.min(5, d.home | 0)), it = TH.add('char', { ck: k, x: 570, y: -f * 360 - 14 }); it.x = TH.ui.clearSpot(it, f); it.r.ph = (it.i * 1.618) % 7; n++; }
+    return n;
   };
 
   TH.wait = ms => new Promise(r => setTimeout(r, ms));
   TH.loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
   const photos = async () => { for (const id in TH.S.photo) { const d = await TH.store.get('img:' + id); try { if (typeof d !== 'string' || !d.startsWith('data:image/png;base64,')) throw 0; TH.photoImg[id] = await TH.loadImg(d); } catch (e) { /* keep the friend: a soft heart is drawn until the picture is back */ } } };
   /* ---------- older saves ----------
-     The save keeps its address ('thimblewink-house', key 'state'). Before a first-version save is ever written in the new form, an exact copy of it
+     The save keeps its address (GAME.SAVE_ID from js/name.js, key 'state'). Before a first-version save is ever written in the new form, an exact copy of it
      and of its pictures is stored under 'backup:v1...'. If that copy cannot be made, nothing is overwritten: she can play, but saving stays off. */
   const copyAside = async (raw, tag) => {
     if (await TH.store.read('backup:' + tag) !== undefined) return true; const puts = [];
@@ -69,13 +61,14 @@
   const boot = async () => {
     TH.loaded = false;   // no saving until the whole house is in: a save during loading (screen locked, page closed) would write an empty house
     await TH.store.open(); TH.view.resize(); const S = await readSave();
-    if (S) { TH.S = S; await photos(); TH.load(S); if (!TH.girlIt()) TH.add('char', { ck: 'girl', x: 500, y: -14 }); } else { TH.items.clear(); fresh(); TH.loaded = true; TH.save(); }
-    TH.loaded = true;
+    if (S) { TH.S = S; await photos(); TH.load(S); if (!TH.girlIt()) TH.add('char', { ck: 'girl', x: 500, y: -14 }); } else { TH.items.clear(); fresh(); }
+    const came = moveIn(); TH.loaded = true; if (!S || came) TH.save();
     try { TH.ui.oldSave = !!await TH.store.read('backup:v1'); } catch (e) { TH.ui.oldSave = false; } if (TH.frozen) TH.ui.say("Can't save right now");
     TH.audio.mute = TH.S.mute; TH.ui.ready(); TH.view.goFloor(0, true); if (!document.hidden) TH.view.play(); document.body.dataset.ready = '1';
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* optional */ }
     // Offline copy: only exists on https or localhost. Over plain http on the home network the game simply runs without it.
     if (window.isSecureContext && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   };
+  TH.ui.splash();
   TH.boot = boot; if (TH.online) TH.online.start(boot); else boot();   // online.js: signed in = the house is also online, ?visit= = a friend's house
 })();
