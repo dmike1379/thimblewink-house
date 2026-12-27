@@ -1,7 +1,7 @@
 /* Offline copy. Bump VERSION whenever any game file changes, or players keep the old copy (tools/sync.py in
    family-shared raises it by itself when a shared file changes). Never touches other sites.
    The logic is the shared one: shared/offline/sw_core.js (family-shared), way 'own-cache'. */
-const VERSION = 'v2.8', PREFIX = 'thimblewink-';
+const VERSION = 'v2.9', PREFIX = 'thimblewink-';
 // shared-files: written by family-shared tools/sync.py from shared.json. Do not edit by hand.
 const SHARED_FILES = [
   'shared/config/firebase.js',
@@ -34,7 +34,7 @@ const SHARED_FILES = [
   'shared/dollhouse/main.js',
   'shared/dollhouse/style.css',
 ];
-const SHARED_STAMP = '7e90c3f6c2b0';
+const SHARED_STAMP = '4bbc51648f86';
 // end shared-files
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
   ...['name', 'house'].map(f => 'js/' + f + '.js'),   // this house's own files; the engine is in SHARED_FILES (shared/dollhouse/)
